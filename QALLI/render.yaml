@@ -1,0 +1,34 @@
+# Blueprint de Render - SOLO plan Free. No define base de datos de Render (se usa Neon) ni discos de pago.
+services:
+  - type: web
+    name: qalli
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Render Free no permite "pre-deploy command": las migraciones se ejecutan al iniciar.
+    startCommand: >-
+      flask --app wsgi db upgrade &&
+      flask --app wsgi seed-demo &&
+      flask --app wsgi init-admin &&
+      gunicorn wsgi:app --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL        # cadena "pooled" de Neon (se pega en el panel de Render)
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
